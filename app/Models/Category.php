@@ -10,9 +10,14 @@ class Category extends Model
     /** @use HasFactory<\Database\Factories\CategoryFactory> */
     use HasFactory;
 
+
     protected $table='categories';
 
     public $timestamps = false;
     
+
+
+    protected $fillable = ["name","image"]; 
+
 
 }

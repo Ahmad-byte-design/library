@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use App\ResponseHelper;
 
@@ -23,12 +24,23 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
 
-        $categories = new Category();
-        $categories->name = $request->name;
-        $categories->save();
+        $request = $request->validated();
+        
+        
+        $path = null;
+
+        if($request->hasFile('image')){
+            $path = $request->file('image')->store('category','public');
+        }
+
+        $categories = Category::create([
+            "name"=>$request->name,
+            "image"=>$path ? asset('storage/category/' . $path) : null 
+        ]);
+
         return ResponseHelper::success($categories, 'Category created successfully');
 
     }
@@ -45,13 +57,26 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateCategoryRequest $request, string $id)
     {
-        $categories = Category::find($id);
-        $categories->name = $request->name;
-        $categories->save();
-        return ResponseHelper::success($categories, 'Category updated successfully');
 
+        $request = $request->validated();
+
+
+        $categories = Category::find($id);
+
+        $path = null;
+
+        if($request->hasFile('image')){
+            $path = $request->file('image')->store('category','public');
+        }
+
+        $categories->update([
+            "name"=>$request->name,
+            "image"=>$path ? asset('storage/category/' . $path) : $request->image 
+        ]);
+       
+        return ResponseHelper::success($categories, 'Category updated successfully');
     }
 
     /**

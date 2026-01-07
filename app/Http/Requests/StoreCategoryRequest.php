@@ -11,18 +11,20 @@ class StoreCategoryRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * 
      */
     public function rules(): array
     {
         return [
-            //
+            "name"=>'sometimes|string|max:50',
+            "image"=>'image|mimes:jpg,jpeg,png,webp|max:2048'
         ];
     }
 }

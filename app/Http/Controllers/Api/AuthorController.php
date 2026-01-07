@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreauthorRequest;
+use App\Http\Requests\UpdateauthorRequest;
 use App\Models\Author;
 use App\ResponseHelper;
-use Illuminate\Container\Attributes\Auth;
-use Illuminate\Http\Request;
 
 class AuthorController extends Controller
 {
@@ -23,11 +23,15 @@ class AuthorController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreauthorRequest $request)
     {
-        $author =new Author();
-        $author->name = $request->name;
-        $author->save();
+
+        $request  = $request->validated();
+
+        $author = Author::create([
+            "name"=>$request->name
+        ]);
+
         return ResponseHelper::success($author, 'Author created successfully');
     }
 
@@ -42,10 +46,14 @@ class AuthorController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Author $author)
+    public function update(UpdateauthorRequest $request, Author $author)
     {
-        $author->name = $request->name;
-        $author->save();
+
+        $request  = $request->validated();
+
+        $author->update([
+            "name"=>$request->name
+        ]);
         return ResponseHelper::success($author, 'Author updated successfully');
     }
 
